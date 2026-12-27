@@ -1,0 +1,37 @@
+name: Bug report
+description: Reproduce a speech, desktop action or interface problem
+body:
+  - type: markdown
+    attributes:
+      value: "Use harmless examples. Omit recordings, private commands and unedited logs. See SECURITY.md for security concerns."
+  - type: input
+    id: environment
+    attributes:
+      label: Sky version and Windows build
+      placeholder: Sky 0.11 on Windows 11 x64
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: How did you use Sky?
+      options:
+        - Live
+        - Single microphone command
+        - Keyboard
+        - Setup or other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Mention Lite or Local AI. For speech issues, did the level meter move?
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

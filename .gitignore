@@ -1,0 +1,9 @@
+/.cache/
+/app/*
+!/app/Licenses/
+/*.png
+/*.log
+/*.zip
+/Sky Drafts/
+.vs/
+*.user

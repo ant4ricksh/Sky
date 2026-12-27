@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest a command, workflow or accessibility improvement
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What are you trying to do?
+      description: Give a safe example of a command and expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: controls
+    attributes:
+      label: What should Sky confirm?
+      description: Consider unintended wake-ups, privacy and cancellation.

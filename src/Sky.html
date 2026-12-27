@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<title>Sky</title>
+<style>
+:root{font:15px "Segoe UI Variable","Segoe UI",sans-serif;color:#fff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;overflow:hidden;background:transparent;user-select:none}
+button,input,select{color:inherit;font:inherit;background:none;border:0;padding:0}
+button{cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible,select:focus-visible{outline:2px solid #83ffff;outline-offset:2px}
+#orb{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);overflow:clip;cursor:grab;touch-action:none;isolation:isolate;text-shadow:0 1px 6px #08163488}
+#orb:active{cursor:grabbing}
+#orb:focus{outline:none}
+#bubble,.frame,.frame:before,#panel{position:absolute;inset:0;border-radius:inherit}
+#bubble{box-shadow:inset 0 0 2px #fff;cursor:pointer}
+#bubble:before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at var(--x,35%) var(--y,16%),#fff5,transparent 28%);mix-blend-mode:screen;animation:spark 6s ease-in-out infinite alternate}
+@keyframes spark{to{transform:rotate(40deg);opacity:.18}}
+#mini{position:absolute;top:58%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;height:8px}
+#mini i{width:1.5px;background:#bdfdff;border-radius:4px;box-shadow:0 0 4px #54ffe2}
+#orb[data-state=listening] #bubble{box-shadow:inset 0 0 0 2px #8cfff0,inset 0 0 12px #02fadd}
+#orb[data-state=working] #mini i{animation:bars .45s ease-in-out infinite alternate}
+@keyframes bars{to{height:13px}}
+#panel{padding:21px 29px 23px;display:flex;flex-direction:column;gap:7px}
+.row,.status,.line{display:flex;align-items:center}
+.row{height:64px;flex:none;gap:7px}
+#more{width:29px;height:40px;flex:none;filter:drop-shadow(0 1px 4px #4fa2dd);transition:transform .18s}
+#more:hover{transform:scale(1.14)}
+#cmd{min-width:0;flex:1;font-weight:550;font-size:23px;letter-spacing:-.55px;outline:0;text-shadow:0 1px 6px #13304c88;cursor:text}
+#cmd::placeholder{color:white;opacity:1}
+#cmd:focus{box-shadow:0 1px #afffff8c}
+#micBtn{flex:none;width:72px;height:72px;border-radius:50%;box-shadow:0 1px 6px #00306188,inset 0 0 2px white;margin-right:-6px}
+#micBtn[aria-pressed=true]{box-shadow:0 0 14px #7edfff,inset 0 0 0 2px #8fffffb3}
+#closeBtn{position:absolute;left:calc(50% - 30px);width:60px;height:16px;top:4px;border-radius:11px}
+#closeBtn:after{content:"";display:block;width:37px;height:3px;margin:auto;border-radius:6px;background:#fff7}
+#closeBtn:hover:after{background:white}
+#middle{flex:1;min-height:0;display:flex;justify-content:center;flex-direction:column;gap:4px}
+#answer{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;user-select:text;cursor:text;font-size:14px;line-height:1.35;max-height:100%;scrollbar-width:thin}
+#answer:empty,#scope[hidden]{display:none}
+#trace{display:block;width:100%;height:22px}
+#scope{flex:none}
+.status{font-size:18px;gap:10px;flex:none;height:28px;margin:0 6px}
+#dot{width:9px;height:9px;border-radius:50%;background:#e1ffff;box-shadow:0 0 3px 1px #70f7ff,0 0 10px 4px #00d9ff,0 0 22px 6px #03caff;flex:none}
+#orb[data-state=done] #dot{box-shadow:0 0 10px 4px #20ffc7}
+#sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:500;flex:1}
+#remaining{font-size:14px;font-variant-numeric:tabular-nums}
+#liveBtn,#review button,.line button,.sbtn{background:linear-gradient(175deg,#effaff68,#aec4ff36 65%,#c6ffff56);box-shadow:inset 0 0 0 1px #dafaffb0,inset 0 5px 12px #d6ffff44,0 2px 8px #10204035;backdrop-filter:blur(2px);border-radius:21px;position:relative;flex:none;font-weight:500}
+#liveBtn{height:51px;font-size:21px;text-shadow:0 2px 5px #06234399}
+#liveBtn:before{content:"";position:absolute;inset:4px;border-radius:17px;box-shadow:inset 0 0 0 1px #e6ffffb0,inset 0 9px 15px #a8e1ff52,inset 0 -4px 10px #b0faff4d}
+#liveBtn[aria-pressed=true]{background:linear-gradient(150deg,#57e1ed70,#b7f8ff44);box-shadow:inset 0 0 0 1.5px #b4ffff}
+#liveBtn[aria-pressed=true]:after{content:"";display:inline-block;width:7px;height:7px;background:#affff0;border-radius:50%;margin:0 -16px 4px 9px;box-shadow:0 0 7px #00ffdc}
+button:hover{filter:brightness(1.12)}
+button:active{transform:scale(.96)}
+#review{display:flex;gap:10px}
+#review button{height:42px;flex:1;font-size:17px}
+#review #approve,.sbtn.primary{background:#b5f8f2;color:#102d47}
+#working{display:none;min-height:0;flex:1;position:relative;overflow:hidden;border-radius:26px;box-shadow:inset 0 0 0 1px #d2eeff88,inset 0 7px 18px #c3ffff3b;background:linear-gradient(120deg,#18376699,#61385455 66%,#0c3a5799)}
+#wave{width:100%;height:100%;position:absolute;inset:0}
+#stopBtn{width:45px;height:45px;border-radius:50%;flex:none}
+#orb[data-state=working] #working{display:block}
+#orb[data-state=working] #panel{gap:7px;padding:20px 26px 22px}
+#orb[data-state=working] .status{height:48px;font-size:20px}
+#orb[data-state=working] .row,#orb[data-state=working] #middle,#orb[data-state=working] #liveBtn{display:none}
+#orb.detail .row{height:48px}
+#orb.detail #micBtn{width:50px;height:50px}
+#orb.detail #cmd{font-size:20px}
+#orb.detail #middle{border-radius:17px;padding:10px 13px;background:#071c3e9c;box-shadow:inset 0 0 0 1px #cff6ff55}
+#orb.detail #answer{font-size:14px}
+.sheet{position:absolute;inset:12px;border-radius:34px;display:flex;flex-direction:column;gap:11px;padding:20px 22px;cursor:default;background:linear-gradient(125deg,#184477fa,#183657db 61%,#21586ff5);z-index:4}
+.sheet h2{font-size:20px;margin:0;font-weight:550}
+.sheet p{font-size:14px;margin:0;line-height:1.42;flex:1;overflow:auto}
+.line{gap:8px}
+.line button,.sbtn{flex:1;min-height:38px;font-size:14px}
+.sbtn{flex:none}
+select{background:#153956;border:1px solid #93c4ec78;padding:6px 8px;border-radius:12px;width:100%;font-size:14px}
+#prefs small{color:#bbf8ff}
+#prefs .line:first-child{justify-content:space-between}
+#prefs #back{flex:none;min-height:30px;width:61px}
+#prefs label{margin-bottom:-5px;font-size:13px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#panel:has(.sheet:not([hidden]))>:not(.sheet){visibility:hidden}
+#orb[data-state=listening] #mini{z-index:2}
+#orb[data-state=listening] #bubble:after{content:"";position:absolute;inset:2px;border-radius:50%;box-shadow:inset 0 0 10px #79ffff}
+#orb:not(.detail) #scope{margin:0 16px 0 0}
+#orb:not(.detail) #middle{overflow:hidden}
+#orb:not(.detail) #trace{height:17px}
+#orb.detail #middle{justify-content:flex-start}
+#orb.detail #answer{margin:auto 0}
+#liveBtn{text-shadow:0 1px 4px #173050b0}
+#dot{background:#e0ffff}
+#orb[data-state=ready] #dot{box-shadow:0 0 5px 1px #91e7ff}
+#orb[data-state=working] #sub{font-size:12px;font-weight:400;opacity:.88}
+#orb[data-state=listening] .status{font-size:17px}
+#panel .sheet{background:linear-gradient(130deg,#255282,#163753 65%,#235f73)}
+#orb:not([aria-expanded=true]) #bubble{z-index:2;background:none}
+#orb[data-renderer=css] #bubble{background:var(--art) 7.94% 48.1%/616.87% 346.99%}
+@media(forced-colors:active){#panel{background:Canvas;color:CanvasText}button{border:1px solid ButtonText}}
+.frame,#orb[data-state=working] .frame{background:rgba(10,20,34,.28);box-shadow:inset 0 0 0 1px #fff9}
+.frame:before,#orb[data-state=working] .frame:before{content:none}
+.frame:after{inset:5px;border-radius:inherit;background:linear-gradient(155deg,#fff1,transparent 48%,#182c4910);box-shadow:inset 0 1px 2px #fff5,inset 0 -1px 2px #fff3}
+#panel{padding:18px 24px 19px;gap:5px}
+#panel .row{height:58px}
+#orb.detail #panel .row{height:45px}
+#cmd{font-size:21px;letter-spacing:-.5px}
+#micBtn{width:62px;height:62px}
+#liveBtn{height:44px;font-size:19px}
+.status{font-size:17px;gap:8px;height:26px}
+#orb[data-state=working] #panel{padding:17px 22px 19px;gap:5px}
+#orb[data-state=working] .status{height:42px}
+#stopBtn{width:40px;height:40px}
+#panel .sheet{background:linear-gradient(150deg,#0c152793,#1a2b40ac);gap:8px;padding:15px 17px}
+#orb.detail #middle{background:#0a182959}
+#orb{background:transparent}
+#orb[data-renderer=css] #bubble,#bubble{background:none}
+#micBtn,#stopBtn{position:relative;background:radial-gradient(ellipse 58% 29% at 34% 9%,#ffffff86,transparent 82%),linear-gradient(150deg,#dcefff3a,#10203338 55%,#c7edff33);box-shadow:inset 0 0 0 1px #ffffffce,inset 1px 2px 5px #effaff99,inset -1px -3px 5px #b7e4ff77,0 2px 7px #05152c40;display:grid;place-items:center}
+#micBtn:before,#stopBtn:before{content:"";position:absolute;inset:3px;border-radius:50%;box-shadow:inset 0 -1px 2px #d5ffffbd,inset 0 3px 7px #ffffff26}
+#micBtn svg,#stopBtn svg{width:54%;height:54%;filter:drop-shadow(0 1px 3px #00112280)}
+#micBtn[aria-pressed=true]{background-color:#009acb50;box-shadow:inset 0 0 0 1.5px #b6fffe,inset 0 0 11px #90faff88,0 0 16px #6efbff63}
+#liveBtn{background:linear-gradient(175deg,#ffffff40,#0c20311c 65%,#b9e6ff38);text-shadow:0 1px 4px #021123bb}
+#liveBtn:before{box-shadow:inset 0 0 0 1px #e6ffff73,inset 0 6px 14px #b0caff20,inset 0 -4px 9px #b0faff3a}
+#orb .frame{background-color:#08122258}
+#orb .status,#orb #cmd{ text-shadow:0 1px 4px #03111fbd,0 0 14px #03111f66}
+#orb #cmd{font-weight:500;letter-spacing:-.4px}
+#bubble:before{background:radial-gradient(ellipse at var(--x,35%) var(--y,16%),#fff3,transparent 25%)}
+#orb[data-renderer=css] #bubble:after{content:"☁";position:absolute;inset:0;display:grid;place-items:center;font-size:26px;color:#fff}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){#orb .frame{background:#192733!important}}
+#orb .frame,#orb[data-state=working] .frame{background:transparent;box-shadow:inset 0 0 0 1px #fff7}
+#orb .frame:after{background:linear-gradient(160deg,#ffffff14,transparent 42%);box-shadow:inset 0 1px 2px #fff6,inset 0 -1px 2px #fff2}
+#orb #bubble,#orb[data-state=listening] #bubble{background:none;box-shadow:inset 0 0 0 1px #fff8}
+#bubble .cloud{position:absolute;left:35%;top:29%;width:30%;opacity:.94;filter:drop-shadow(0 1px 4px #0007)}
+#orb[data-renderer=css] #bubble:after{content:none}
+#orb #bubble #mini i{background:#fff;box-shadow:0 0 3px #0005}
+#orb #panel{background:transparent;text-shadow:0 1px 6px #000b}
+#orb .status,#orb #cmd,#orb #liveBtn{text-shadow:0 1px 4px #000a,0 0 9px #0006}
+#orb #working,#orb.detail #middle,#orb #panel .sheet{background:transparent}
+#orb #panel .sheet{background:transparent;backdrop-filter:blur(8px)}
+#orb #micBtn,#orb #stopBtn{background:radial-gradient(ellipse 58% 29% at 34% 9%,#ffffff73,transparent 82%),linear-gradient(150deg,#ffffff22,transparent 55%,#ffffff2c);box-shadow:inset 0 0 0 1px #fffc,inset 1px 2px 5px #ffffff77,inset -1px -3px 5px #ffffff66,0 2px 7px #0003}
+#orb #micBtn[aria-pressed=true]{box-shadow:0 0 10px #8dffff99,inset 0 0 0 2px #daffff}
+#orb #liveBtn{background:linear-gradient(165deg,#ffffff21,transparent,#fff2);box-shadow:inset 0 0 0 1px #fffa,inset 0 5px 14px #fff3,0 2px 8px #0002}
+#orb #liveBtn[aria-pressed=true]:after{background:white;box-shadow:0 0 8px #fff}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){#orb .frame{background:#242424!important}#lens{display:none}}
+#prefs #effect{display:flex;gap:6px;align-items:center;cursor:pointer;font-size:13px;margin:0}
+#effect input{width:15px;height:15px;accent-color:white}
+#effect small{margin-left:auto;font-size:11px;color:#efefef}
+#prefs .line button{min-height:32px}
+#prefs{gap:6px}
+#orb #panel{padding:15px 22px 16px;gap:4px}
+#orb #panel .row{height:50px;gap:6px}
+#orb #cmd{font-size:19px}
+#orb #micBtn{width:52px;height:52px;margin-right:-3px}
+#orb .status{font-size:16px;height:24px;margin:0 4px;gap:7px}
+#orb #liveBtn{height:40px;font-size:18px;border-radius:18px}
+#orb #liveBtn:before{border-radius:14px}
+#orb #sub{font-size:12px}
+#orb #remaining{font-size:12px}
+#orb #more{width:25px}
+#orb #closeBtn{top:2px}
+#orb[data-state=working] #panel{padding:15px 20px 17px}
+#orb[data-state=working] .status{height:38px;font-size:18px}
+#orb #stopBtn{width:36px;height:36px}
+#orb #prefs{padding:11px 14px}
+#orb #prefs #effect{font-size:12px;gap:4px}
+#orb #prefs #effect small{font-size:10px}
+#orb #setup{padding:12px 16px}
+#orb #setup p{font-size:13px}
+#orb #panel .sheet{border-radius:25px}
+#orb:not(.detail) #trace{height:16px}
+#orb #cmd::placeholder{color:inherit}
+#orb #more svg{color:inherit}
+#orb #source{background:transparent;color:inherit;border-color:currentColor}
+#orb #source option{background:Canvas;color:CanvasText}
+#orb #prefs small{color:inherit}
+#orb.detail #middle{backdrop-filter:blur(5px)}
+#orb #liveBtn,#orb #micBtn,#orb #stopBtn{box-shadow:inset 0 0 0 1px #fffc,inset 0 2px 6px #ffffff65,0 1px 3px #0002}
+#orb #micBtn[aria-pressed=true]{box-shadow:inset 0 0 0 2px #bcffff,0 0 8px #78ffff75}
+#orb.bright,#orb.bright #panel,#orb.bright .status,#orb.bright #cmd,#orb.bright #liveBtn,#orb.bright #panel button{color:#101216;text-shadow:0 1px 3px #ffffffe6,0 0 8px #ffffff85}
+#orb.bright #closeBtn:after{background:#23262d66}
+#orb.bright #micBtn svg,#orb.bright #stopBtn svg,#orb.bright #more,#orb.bright .cloud{filter:drop-shadow(0 1px 2px #fff8)}
+#orb.bright #bubble #mini i{background:#333}
+#orb.bright .frame{box-shadow:inset 0 0 0 1px #ffffffed,inset 0 -1px 2px #0003}
+#orb.bright #liveBtn,#orb.bright #micBtn,#orb.bright #stopBtn{box-shadow:inset 0 0 0 1.5px #ffffffee,0 1px 4px #0003}
+#orb #review #approve,#orb .sbtn.primary{color:#102d47;text-shadow:none}
+#orb #prefs{gap:5px;padding:10px 14px}
+#prefs #device{font-size:11px}
+#prefs #frostRow{display:flex;align-items:center;gap:9px;font-size:13px;margin:0;min-height:22px}
+#frost{min-width:0;flex:1;cursor:pointer;accent-color:currentColor}
+#frostReadout{min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+#prefs #source{padding:4px 7px}
+#prefs .line button{min-height:30px}
+</style>
+<body>
+<div id="orb" tabindex="0" role="button" aria-label="Open Sky" data-state="ready">
+ <div class="frame"></div>
+ <div id="bubble"><svg viewBox="0 0 32 32" class="cloud" fill="currentColor" aria-hidden="true"><path d="M8 24a6.3 6.3 0 0 1-1-12.5A9.1 9.1 0 0 1 24.5 13a5.5 5.5 0 0 1-.5 11Z"/></svg><div id="mini"><i></i><i></i><i></i><i></i><i></i></div></div>
+ <canvas id="lens" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0"></canvas>
+ <form id="panel" inert autocomplete="off">
+  <button type="button" id="closeBtn" title="Fold into bubble · Esc" aria-label="Collapse"></button>
+  <div class="row">
+   <button id="more" type="button" title="Microphone, AI, Help and Quit" aria-label="Settings">
+    <svg viewBox="0 0 28 28" fill="currentColor"><path d="M11 5Q12 14 21 15Q12 16 11 26Q10 16 1 15Q10 14 11 5M21 0Q22 6 27 6Q22 7 21 13Q20 7 15 6Q20 6 21 0"/></svg>
+   </button>
+   <input id="cmd" placeholder="Control computer" aria-label="Command" maxlength="400" spellcheck="false">
+   <button type="button" id="micBtn" aria-label="One voice command" title="Speak once"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="11.5" y="3" width="9" height="16" rx="4.5" fill="currentColor"/><path d="M7 14a9 9 0 0 0 18 0M16 23v5M12 28h8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+  </div>
+  <div id="middle"><div id="scope" hidden><canvas width="720" height="58" id="trace" aria-label="Live microphone levels"></canvas></div><div id="answer" aria-live="polite"></div></div>
+  <div class="status" role="status"><i id="dot"></i><span id="label">Ready</span><span id="sub"></span><span id="remaining"></span><button id="stopBtn" type="button" aria-label="Stop" title="Stop task" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M11 8v16m10-16v16"/></svg></button></div>
+  <div id="working"><canvas id="wave"></canvas></div>
+  <button type="button" id="liveBtn" aria-pressed="false" title="Toggle hands-free mode">Live</button>
+  <div id="review" hidden><button id="approve" type="button">Run</button><button id="decline" type="button">Cancel</button></div>
+  <section class="sheet" id="prefs" hidden>
+    <div class="line"><h2>Sky settings</h2><button type="button" id="back">Back</button></div>
+    <label for="source">Microphone</label><select id="source"></select><small id="device"></small>
+    <label id="effect" title="Turn off to show Sky in screenshots and recordings"><input type="checkbox" id="refraction" aria-label="Refract desktop. Disable for screenshots or screen sharing."> Refract desktop <small>Off for screen sharing</small></label>
+    <label id="frostRow">Frost<input id="frost" type="range" min="0" max="100" value="60" step="5" aria-label="Glass frost"><output id="frostReadout" for="frost">60%</output></label>
+    <div class="line"><button type="button" id="ai">Local AI</button><button type="button" id="help">Help</button></div>
+    <div class="line"><button type="button" id="fold">Collapse</button><button type="button" id="quit">Quit Sky</button></div>
+  </section>
+  <section id="setup" class="sheet" hidden><h2>Sky · Local AI</h2><p id="desc"></p><button type="button" class="sbtn primary" id="install">Set up AI</button><button type="button" class="sbtn" id="skip">Use Lite</button></section>
+ </form>
+</div>
+<script id="fragShader" type="x-shader/x-fragment">/*FRAG*/</script>
+<script>
+/*SCRIPT*/
+</script>
+</body></html>
+

@@ -1,0 +1,18 @@
+Microsoft WebView2 SDK 1.0.3537.50 (LICENSE.txt and NOTICE.txt)
+https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3537.50
+
+NAudio 1.10.0, Mark Heath and contributors, Ms-PL (NAudio.txt)
+https://www.nuget.org/packages/NAudio/1.10.0
+
+Ollama and Qwen are optional external downloads. Neither is bundled.
+https://ollama.com/library/qwen3:4b-instruct
+https://github.com/ollama/ollama
+
+whisper.cpp v1.8.2 Windows CPU build, MIT (whisper-cpp.txt)
+https://github.com/ggml-org/whisper.cpp/releases/tag/v1.8.2
+OpenAI Whisper Small English, quantized Q5_1, MIT (whisper-model.txt)
+https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-small.en-q5_1.bin
+
+Silero VAD v5.1.2, MIT (silero.txt)
+https://github.com/snakers4/silero-vad
+https://huggingface.co/ggml-org/whisper-vad/blob/main/ggml-silero-v5.1.2.bin
